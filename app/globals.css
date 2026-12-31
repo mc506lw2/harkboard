@@ -1,0 +1,393 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --animate-fade-in: fade-in 0.18s ease-out both;
+  --animate-fade-up: fade-up 0.2s ease-out both;
+  --animate-scale-in: scale-in 0.16s ease-out both;
+  --animate-slide-in-right: slide-in-right 0.2s ease-out both;
+  --animate-shimmer: shimmer 2s linear infinite;
+}
+
+/* ========== 设计令牌 ==========
+   近白画布、纯白卡片、细中性边框、轻阴影；主色来自站点设置（--brand）。
+   暗色使用同一套语言：更暗的画布 + 微亮的卡片，主按钮自动提亮。 */
+
+:root {
+  --background: #fafafa;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #6b7280;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --primary: var(--brand, #18181b);
+  --primary-foreground: var(--brand-foreground, #ffffff);
+  --destructive: #dc2626;
+  --ring: #71717a;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #18181b;
+  --sidebar-accent: #ececee;
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(24, 24, 27, 0.08), 0 2px 4px -2px rgba(24, 24, 27, 0.04);
+  --shadow-lg: 0 16px 40px -12px rgba(24, 24, 27, 0.16), 0 4px 10px -4px rgba(24, 24, 27, 0.06);
+  --shadow-glow: var(--shadow-md);
+}
+
+[data-theme="dark"] {
+  --background: #09090b;
+  --foreground: #f4f4f5;
+  --card: #121214;
+  --card-foreground: #f4f4f5;
+  --muted: #1d1d21;
+  --muted-foreground: #a1a1aa;
+  --border: #27272a;
+  --input: #2f2f35;
+  --primary: var(--brand-dark, #e4e4e7);
+  --primary-foreground: var(--brand-dark-foreground, #09090b);
+  --destructive: #f87171;
+  --ring: #a1a1aa;
+  --sidebar: #0c0c0e;
+  --sidebar-foreground: #f4f4f5;
+  --sidebar-accent: #1f1f24;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 16px 40px -12px rgba(0, 0, 0, 0.7), 0 4px 10px -4px rgba(0, 0, 0, 0.4);
+  --shadow-glow: var(--shadow-md);
+  color-scheme: dark;
+}
+
+[data-radius="sm"] { --r-sm: 3px; --r-md: 5px; --r-lg: 7px; }
+[data-radius="lg"] { --r-sm: 7px; --r-md: 11px; --r-lg: 14px; }
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "JetBrains Mono", Menlo,
+    Consolas, monospace;
+}
+
+/* ========== 基础 ========== */
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  /* 始终给纵向滚动条留出左右对称的空位：页面在有无滚动条之间切换时不会左右跳动，
+     居中内容也不会因为右侧滚动条看起来偏左。 */
+  scrollbar-gutter: stable both-edges;
+}
+
+/* 弹窗 / 搜索面板（Radix）打开时会把 body 设为 overflow: hidden，并自己补一个
+   margin-right: 滚动条宽度，同时还会把 position 改成 relative。
+   在支持双边界留白的浏览器里，html 的对称空位本身一直保留着；
+   RemoveScroll 再补这一下 margin 反而会把 body 挤窄，让标题栏左右各缩 10px。
+   所以这里把补偿清零，打开前后的内容宽度和位置就完全一致。 */
+@supports (scrollbar-gutter: stable both-edges) {
+  html body[data-scroll-locked] {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
+/* 旧浏览器不认识 scrollbar-gutter：固定显示纵向滚动条，同样避免页面宽度来回跳。 */
+@supports not (scrollbar-gutter: stable both-edges) {
+  html {
+    overflow-y: scroll;
+  }
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11";
+}
+
+/* Tailwind v4 的默认边框色是 currentColor；统一回到细中性边框。
+   必须放在 base 层里，否则会盖过 border-red-200 这类工具类的颜色。 */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: inherit;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+button, a, input, textarea, select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 细滚动条 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+
+/* ========== 通用工作台组件类（可选用，不替代 Tailwind） ========== */
+
+@layer components {
+  .ui-page {
+    @apply mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 lg:px-8;
+  }
+  .ui-page-narrow {
+    @apply mx-auto w-full max-w-3xl px-4 py-7 sm:px-6 lg:px-8;
+  }
+  .ui-console {
+    @apply mx-auto w-full max-w-[1080px] px-4 py-7 sm:px-6 lg:px-8;
+  }
+  .ui-h1 {
+    @apply text-[22px] font-semibold leading-tight tracking-[-0.015em] text-foreground;
+  }
+  .ui-lead {
+    @apply mt-1 text-[13px] leading-relaxed text-muted-foreground;
+  }
+  .ui-card {
+    @apply rounded-lg border bg-card;
+  }
+  .ui-section-title {
+    @apply text-sm font-semibold tracking-[-0.005em] text-foreground;
+  }
+  .ui-hint {
+    @apply text-xs leading-relaxed text-muted-foreground;
+  }
+  .ui-chip {
+    @apply inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground;
+  }
+  .ui-input {
+    @apply flex h-9 w-full rounded-md border border-input bg-card px-3 py-1 text-[13px] text-foreground transition-colors placeholder:text-muted-foreground/70 hover:border-muted-foreground/40 focus-visible:outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .ui-table {
+    @apply w-full border-collapse text-[13px];
+  }
+  .ui-table thead th {
+    @apply h-9 whitespace-nowrap border-b bg-card px-4 text-left text-[11.5px] font-medium text-muted-foreground;
+  }
+  .ui-table tbody td {
+    @apply px-4 py-3 align-middle;
+  }
+  .ui-table tbody tr + tr td {
+    @apply border-t;
+  }
+  .ui-table tbody tr {
+    @apply transition-colors hover:bg-muted/40;
+  }
+}
+
+/* ========== Keyframes ========== */
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes fade-down {
+  from { opacity: 0; translate: 0 -4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; scale: 0.98; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; translate: 8px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ping-soft {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes lightbox-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ========== 通用动画类 ========== */
+
+.animate-fade-in { animation: fade-in 0.18s ease-out both; }
+.animate-fade-up { animation: fade-up 0.2s ease-out both; }
+.animate-fade-down { animation: fade-down 0.18s ease-out both; }
+
+/* Radix 浮层专用：只动 opacity，不碰 transform，避免和定位冲突 */
+@keyframes popover-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-popover-in { animation: popover-in 0.14s ease-out both; }
+
+@keyframes popover-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.animate-popover-out { animation: popover-out 0.1s ease-in both; }
+.animate-scale-in { animation: scale-in 0.16s ease-out both; }
+.animate-slide-in-right { animation: slide-in-right 0.2s ease-out both; }
+.animate-lightbox-in { animation: lightbox-in 0.18s ease-out both; }
+.animate-overlay-in { animation: overlay-in 0.18s ease-out both; }
+
+/* 列表入场：保留类名与兼容性，只做极轻的淡入 */
+.stagger > * {
+  animation: fade-in 0.18s ease-out both;
+}
+
+/* ========== 交互反馈 ========== */
+
+/* 按钮：按压缩放（只给 .btn-press 加，不要全局） */
+.btn-press {
+  transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+.btn-press:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* 卡片 hover：只轻提边框，不位移 */
+.card-hover {
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.card-hover:hover {
+  border-color: color-mix(in srgb, var(--muted-foreground) 32%, var(--border));
+  box-shadow: var(--shadow-sm);
+}
+
+/* 列表行 hover：只换底色，不推挤内容 */
+.row-hover {
+  position: relative;
+  transition: background-color 0.15s ease;
+}
+.row-hover:hover {
+  background-color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+
+/* 链接下划线 */
+.link-underline {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease;
+}
+.link-underline:hover {
+  text-decoration-color: currentColor;
+}
+
+/* 骨架屏 */
+.skeleton {
+  background: linear-gradient(90deg, var(--muted) 25%, color-mix(in srgb, var(--muted) 50%, transparent) 50%, var(--muted) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s linear infinite;
+  border-radius: var(--r-md);
+}
+
+/* 状态点脉冲（保留类名，默认静态更克制） */
+.pulse-dot {
+  position: relative;
+}
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: inherit;
+  animation: ping-soft 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Toast */
+@keyframes toast-in {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.toast-item {
+  animation: toast-in 0.2s ease-out both;
+}
+
+/* 页面内容淡入。只用 opacity，不用 transform：
+   transform 会让后代的 position: sticky 失效（Lightbox 缩放也曾因此失效） */
+.page-enter {
+  animation: fade-in 0.2s ease-out;
+}
+
+/* 减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 表格数字对齐 */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安全漏洞（私下报告）
+    url: https://github.com/mc506lw2/harkboard/security/advisories/new
+    about: 请不要通过公开 Issue 报告安全漏洞
+  - name: 参与贡献指南
+    url: https://github.com/mc506lw2/harkboard/blob/main/CONTRIBUTING.md
+    about: 本地开发、提交 PR 与代码约定

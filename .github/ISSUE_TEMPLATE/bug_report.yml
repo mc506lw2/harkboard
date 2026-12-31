@@ -1,0 +1,37 @@
+name: 问题反馈
+description: 报告一个 Bug 或异常行为
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请尽量写清楚版本、部署方式和复现步骤。
+  - type: textarea
+    id: describe
+    attributes:
+      label: 发生了什么
+      description: 实际看到的现象，以及你期望的结果
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开……
+        2. 点击……
+        3. 看到……
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本或提交
+      placeholder: v0.1.0 / main
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境与补充信息
+      description: 部署方式（Docker / 本地）、浏览器、Node 版本、脱敏后的日志或截图

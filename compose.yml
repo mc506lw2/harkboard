@@ -1,0 +1,31 @@
+services:
+  feedback:
+    build: .
+    image: harkboard:latest
+    container_name: harkboard
+    restart: unless-stopped
+    ports:
+      - "${BIND_PORT:-4310}:4310"
+    volumes:
+      - ./data:/data
+    # 和宿主机当前用户同一个 uid，这样 data/ 里的文件宿主机能直接读写
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      DATA_DIR: /data
+      # 管理员初始账号，只在首次启动、库里没这个账号时创建。
+      # 密码留空会随机生成，并在首次启动日志里打印一次。
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # 不设置则自动生成并保存到 data/.secret；生产环境建议显式设置随机值
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      # 可选：反向代理后放行给 Server Action 的域名（逗号分隔）
+      SERVER_ACTION_ORIGINS: ${SERVER_ACTION_ORIGINS:-}
+      # 可选：Webhook 超时与重试间隔
+      WEBHOOK_TIMEOUT_MS: ${WEBHOOK_TIMEOUT_MS:-}
+      WEBHOOK_RETRY_DELAYS_MS: ${WEBHOOK_RETRY_DELAYS_MS:-}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4310/login"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
